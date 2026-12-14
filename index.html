@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090812">
+<title>CRAZY MOTION</title>
+<style>
+:root{--bg:#090812;--panel:#151323;--panel2:#201c33;--line:#34304a;--purple:#9b5cff;--cyan:#44d9ff;--white:#f7f5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit}button{color:white;background:#28233d;border:1px solid #464061;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer;transition:transform .14s,filter .14s}button:active{transform:scale(.94);filter:brightness(1.3)}button.primary{background:linear-gradient(135deg,#8c42ff,#4c8dff);border:0}button.active{outline:2px solid var(--cyan)}input,select{background:#0e0c18;color:white;border:1px solid #49425f;border-radius:9px;padding:9px;min-width:0;width:100%}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#0d0b17;position:sticky;top:0;z-index:5}
+.logo{font-weight:1000;letter-spacing:1.5px;font-size:17px}.logo span{color:#b47cff;text-shadow:0 0 12px #9b5cff}
+main{max-width:1100px;margin:auto;padding:12px}.screen{display:none}.screen.show{display:block}
+.hero{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:440px;margin:auto}
+.brand{font-size:34px;line-height:1.05;font-weight:1000;letter-spacing:2px}.brand em{font-style:normal;color:#a66aff;text-shadow:0 0 24px #8b4cff}
+.sub{color:#aaa4c0;font-size:13px}.card{background:linear-gradient(145deg,#191629,#100e1b);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px;box-shadow:0 12px 30px #0005}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;color:#cfc8e5;margin:12px 0 8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#c4bdd8}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.editorGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:12px}
+.previewWrap{background:#05050a;border:1px solid #3b3455;border-radius:16px;padding:10px}
+#preview{display:block;width:100%;aspect-ratio:16/9;background:#111;touch-action:none;border-radius:8px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.toolbar button{font-size:12px;padding:9px}
+.layer{display:flex;align-items:center;gap:8px;padding:9px;background:#100e1b;border:1px solid #302a44;border-radius:10px;margin:6px 0;font-size:13px}.layer.selected{border-color:#a66aff;background:#211833}.layer button{padding:6px 9px;font-size:11px}
+.timeline{overflow:hidden}.track{height:58px;background:#100e1a;border:1px solid #39334d;border-radius:10px;position:relative;touch-action:pan-y;overflow:hidden;margin-top:8px}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#52e4ff;pointer-events:none}.ticks{display:flex;justify-content:space-between;color:#8f89a5;font-size:10px;padding:4px}
+.panelTabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.panelTabs button{white-space:nowrap;font-size:12px}
+.effect{display:flex;justify-content:space-between;align-items:center;background:#100e1b;padding:9px;border-radius:9px;margin:6px 0;font-size:12px}
+small,.muted{color:#aaa3ba}.pill{font-size:10px;color:#c9a8ff;background:#33234d;padding:3px 7px;border-radius:99px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2144;border:1px solid #9b5cff;padding:10px 16px;border-radius:20px;display:none;z-index:10}
+@media(max-width:760px){.editorGrid{grid-template-columns:1fr}main{padding:9px}.hero{min-height:75vh}.brand{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="logo">CRAZY <span>MOTION</span></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">保存</button><button id="exportBtn" class="primary">書き出し</button></div></header>
+<main>
+<section id="home" class="screen show">
+ <div class="hero">
+  <div><div class="brand">CREATE<br><em>WITHOUT LIMITS.</em></div><p class="sub">A mobile motion editor • CRAZY MOTION</p></div>
+  <div class="card"><h2>新規プロジェクト</h2>
+   <label class="field">プロジェクト名<input id="projectName" value="My Motion Project"></label>
+   <div class="grid2" style="margin-top:10px">
+    <label class="field">幅<input id="width" type="number" value="1080"></label>
+    <label class="field">高さ<input id="height" type="number" value="1920"></label>
+    <label class="field">FPS<select id="fps"><option>24</option><option>30</option><option>60</option><option>120</option><option selected>240</option></select></label>
+    <label class="field">長さ（秒）<input id="duration" type="number" value="10" min="1" max="120"></label>
+   </div>
+   <button class="primary" id="createBtn" style="width:100%;margin-top:14px;padding:14px">＋ プロジェクトを作成</button>
+  </div>
+  <p class="sub">このアプリはブラウザ上で動く試作版です。プロジェクトJSONとプレビュー画像を保存できます。</p>
+ </div>
+</section>
+<section id="editor" class="screen">
+ <div class="row" style="margin-bottom:10px"><button id="backBtn">← プロジェクト</button><strong id="projectTitle">My Motion Project</strong><span class="pill" id="fpsLabel">240 FPS</span></div>
+ <div class="editorGrid">
+  <div>
+   <div class="previewWrap"><canvas id="preview" width="1080" height="1920"></canvas></div>
+   <div class="toolbar">
+    <button id="playBtn" class="primary">▶ 再生</button><button id="addShape">＋ シェイプ</button><button id="addText">＋ テキスト</button><button id="addNull">＋ Null</button><button id="addImage">＋ 画像</button><input id="imageFile" type="file" accept="image/*" hidden>
+   </div>
+   <div class="card timeline">
+    <div class="row"><strong>タイムライン</strong><span id="timeLabel" class="muted">0.0s</span></div>
+    <div class="track" id="track"><div class="playhead" id="playhead"></div><div class="ticks"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span><span>10s</span></div></div>
+    <div class="toolbar"><button id="addKey">◆ キーフレーム追加</button><button id="delKey">キーフレーム削除</button><button id="prevKey">◀ 前</button><button id="nextKey">次 ▶</button></div>
+    <div id="keyList" class="muted">キーフレームなし</div>
+   </div>
+   <div class="card"><h2>レイヤー</h2><div id="layers"></div></div>
+  </div>
+  <div>
+   <div class="card">
+    <div class="panelTabs"><button class="active" data-tab="transform">変形</button><button data-tab="effects">エフェクト</button><button data-tab="type">Typography</button><button data-tab="camera">カメラ</button></div>
+    <div id="transformPanel">
+     <h2>Transform</h2><div class="grid2">
+      <label class="field">X<input id="posX" type="number" value="540"></label><label class="field">Y<input id="posY" type="number" value="960"></label>
+      <label class="field">幅<input id="scaleX" type="number" value="400"></label><label class="field">高さ<input id="scaleY" type="number" value="400"></label>
+      <label class="field">回転<input id="rotation" type="number" value="0"></label><label class="field">不透明度<input id="opacity" type="number" value="100" min="0" max="100"></label>
+     </div><p class="muted">数値を変えるとプレビューに反映されます。プレビュー上のドラッグでも位置を移動できます。</p>
+    </div>
+    <div id="effectsPanel" hidden><h2>エフェクトスタック</h2><div class="row"><select id="effectSelect"><option>Glow</option><option>Gaussian Blur</option><option>RGB Split</option><option>Hue Shift</option><option>Saturation</option><option>Vignette</option><option>Wave Warp</option><option>Noise</option></select><button id="addEffect" class="primary">＋ 追加</button></div><div id="effects"></div></div>
+    <div id="typePanel" hidden><h2>Typography presets</h2><div class="grid2" id="presets"></div><label class="field" style="margin-top:10px">テキスト内容<input id="textContent" value="CRAZY MOTION"></label></div>
+    <div id="cameraPanel" hidden><h2>カメラ</h2><label class="field">モード<select id="cameraMode"><option>2D</option><option>3D（簡易プレビュー）</option></select></label><div class="grid2"><label class="field">ズーム<input id="camZoom" type="number" value="100"></label><label class="field">回転<input id="camRot" type="number" value="0"></label></div><p class="muted">3Dは現在、簡易的なカメラ設定UIです。</p></div>
+   </div>
+   <div class="card"><h2>プロジェクト操作</h2><div class="toolbar"><button id="duplicate">複製</button><button id="delete">削除</button><button id="undo">元に戻す</button><button id="redo">やり直し</button></div><p class="muted">保存はJSON形式。動画ファイルの完成書き出しは未対応です。</p></div>
+  </div>
+ </div>
+</section>
+</main><div id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('preview'),ctx=canvas.getContext('2d');
+let project={name:'My Motion Project',w:1080,h:1920,fps:240,duration:10,layers:[],time:0,camera:{zoom:100,rot:0}},selected=null,playing=false,last=0,raf=0,history=[],future=[];
+let drag=null;
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+function snap(){history.push(JSON.stringify(project));if(history.length>30)history.shift();future=[]}
+function current(){return project.layers.find(x=>x.id===selected)}
+function defaults(type){return {id:crypto.randomUUID(),type,name:type==='text'?'Text':type==='shape'?'Shape':type==='null'?'Null':'Image',x:project.w/2,y:project.h/2,w:Math.min(project.w*.38,420),h:Math.min(project.h*.22,420),rot:0,opacity:100,color:'#8f4dff',text:'CRAZY MOTION',shape:'rect',keys:[],effects:[],src:null}}
+function create(){project.name=$('projectName').value||'My Motion Project';project.w=Math.max(100,+$('width').value||1080);project.h=Math.max(100,+$('height').value||1920);project.fps=+$('fps').value;project.duration=Math.max(1,+$('duration').value||10);project.layers=[];project.time=0;selected=null;canvas.width=project.w;canvas.height=project.h;$('home').classList.remove('show');$('editor').classList.add('show');$('projectTitle').textContent=project.name;$('fpsLabel').textContent=project.fps+' FPS';snap();renderAll()}
+function add(type){snap();let l=defaults(type);project.layers.unshift(l);selected=l.id;renderAll()}
+function renderLayers(){$('layers').innerHTML='';project.layers.forEach(l=>{let d=document.createElement('div');d.className='layer'+(l.id===selected?' selected':'');d.innerHTML=`<span style="flex:1">${l.type==='text'?'T':l.type==='shape'?'◇':l.type==='null'?'◎':'▧'} ${escapeHtml(l.name)}</span><button>選択</button>`;d.querySelector('button').onclick=()=>{selected=l.id;renderAll()};d.onclick=e=>{if(e.target.tagName!=='BUTTON'){selected=l.id;renderAll()}};$('layers').append(d)})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);let bg=ctx.createLinearGradient(0,0,canvas.width,canvas.height);bg.addColorStop(0,'#111022');bg.addColorStop(1,'#07070c');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+project.layers.slice().reverse().forEach(l=>{if(l.type==='null')return;ctx.save();ctx.globalAlpha=(l.opacity||100)/100;ctx.translate(l.x,l.y);ctx.rotate((l.rot||0)*Math.PI/180);let sx=l.w,sy=l.h;let fx=l.effects||[];fx.forEach(e=>{if(e.name==='Gaussian Blur')ctx.filter=`blur(${e.amount||4}px)`;if(e.name==='Hue Shift')ctx.filter=`hue-rotate(${e.amount||90}deg)`;if(e.name==='Saturation')ctx.filter=`saturate(${Math.max(0,e.amount||150)}%)`;});
+if(l.type==='image'&&l.imageObj){ctx.drawImage(l.imageObj,-sx/2,-sy/2,sx,sy)}else if(l.type==='text'){ctx.fillStyle=l.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${Math.max(24,sy*.38)}px system-ui`;ctx.shadowColor=l.glow?'#a45cff':'transparent';ctx.shadowBlur=l.glow?35:0;ctx.fillText(l.text||'TEXT',0,0,sx*1.8)}else{ctx.fillStyle=l.color;ctx.shadowColor=l.glow?'#a45cff':'transparent';ctx.shadowBlur=l.glow?45:0;if(l.shape==='circle'){ctx.beginPath();ctx.ellipse(0,0,sx/2,sy/2,0,0,Math.PI*2);ctx.fill()}else if(l.shape==='triangle'){ctx.beginPath();ctx.moveTo(0,-sy/2);ctx.lineTo(sx/2,sy/2);ctx.lineTo(-sx/2,sy/2);ctx.closePath();ctx.fill()}else{ctx.fillRect(-sx/2,-sy/2,sx,sy)}}ctx.restore()});
+let l=current();if(l){ctx.save();ctx.translate(l.x,l.y);ctx.rotate((l.rot||0)*Math.PI/180);ctx.strokeStyle='#54eaff';ctx.lineWidth=Math.max(2,canvas.width/500);ctx.setLineDash([12,8]);ctx.strokeRect(-l.w/2,-l.h/2,l.w,l.h);ctx.restore()}}
+function sync(){let l=current();if(!l)return;[['posX','x'],['posY','y'],['scaleX','w'],['scaleY','h'],['rotation','rot'],['opacity','opacity']].forEach(([a,b])=>$(a).value=Math.round(l[b]??0));}
+function renderKeys(){let l=current();$('keyList').textContent=l&&l.keys.length?'◆ '+l.keys.map(k=>k.t.toFixed(1)+'s').join('　◆ '):'キーフレームなし'}
+function renderEffects(){let l=current();$('effects').innerHTML='';if(!l)return;l.effects.forEach((e,i)=>{let d=document.createElement('div');d.className='effect';d.innerHTML=`<span>${e.name}</span><span class="row" style="flex:0 0 145px"><input aria-label="amount" type="number" value="${e.amount}" style="width:75px"><button>×</button></span>`;d.querySelector('input').onchange=v=>{e.amount=+v.target.value;draw()};d.querySelector('button').onclick=()=>{l.effects.splice(i,1);renderEffects();draw()};$('effects').append(d)})}
+function renderAll(){renderLayers();sync();renderKeys();renderEffects();draw();$('timeLabel').textContent=project.time.toFixed(1)+'s';$('playhead').style.left=(project.time/project.duration*100)+'%'}
+function setTime(t){project.time=Math.max(0,Math.min(project.duration,t));$('timeLabel').textContent=project.time.toFixed(1)+'s';$('playhead').style.left=(project.time/project.duration*100)+'%';let l=current();if(l&&l.keys.length){let a=l.keys.filter(k=>k.t<=project.time).sort((x,y)=>y.t-x.t)[0],b=l.keys.filter(k=>k.t>=project.time).sort((x,y)=>x.t-y.t)[0];if(a&&b&&a!==b){let p=(project.time-a.t)/(b.t-a.t);['x','y','w','h','rot','opacity'].forEach(k=>l[k]=a[k]+(b[k]-a[k])*p)}else if(a){['x','y','w','h','rot','opacity'].forEach(k=>l[k]=a[k])}}sync();draw()}
+function play(ts){if(!playing)return;if(!last)last=ts;let dt=(ts-last)/1000;last=ts;setTime(project.time+dt);if(project.time>=project.duration){playing=false;$('playBtn').textContent='▶ 再生';return}raf=requestAnimationFrame(play)}
+$('createBtn').onclick=create;$('backBtn').onclick=()=>{$('editor').classList.remove('show');$('home').classList.add('show')};
+$('addShape').onclick=()=>add('shape');$('addText').onclick=()=>{add('text');let l=current();l.text=$('textContent').value||'CRAZY MOTION';renderAll()};$('addNull').onclick=()=>add('null');$('addImage').onclick=()=>$('imageFile').click();
+$('imageFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let l=defaults('image'),im=new Image();im.onload=()=>{l.imageObj=im;l.name=f.name;project.layers.unshift(l);selected=l.id;renderAll()};im.src=URL.createObjectURL(f);snap()};
+['posX','posY','scaleX','scaleY','rotation','opacity'].forEach(id=>$(id).onchange=()=>{let l=current();if(!l)return;snap();let k={posX:'x',posY:'y',scaleX:'w',scaleY:'h',rotation:'rot',opacity:'opacity'}[id];l[k]=+$(id).value;draw()});
+$('track').addEventListener('pointerdown',e=>{let r=$('track').getBoundingClientRect();setTime((e.clientX-r.left)/r.width*project.duration);$('track').setPointerCapture(e.pointerId)});$('track').addEventListener('pointermove',e=>{if(e.buttons){let r=$('track').getBoundingClientRect();setTime(Math.round((e.clientX-r.left)/r.width*project.duration*10)/10)}});
+$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'Ⅱ 一時停止':'▶ 再生';last=0;if(playing)raf=requestAnimationFrame(play);else cancelAnimationFrame(raf)};
+$('addKey').onclick=()=>{let l=current();if(!l)return toast('レイヤーを選択してね');snap();l.keys.push({t:project.time,x:l.x,y:l.y,w:l.w,h:l.h,rot:l.rot,opacity:l.opacity});l.keys.sort((a,b)=>a.t-b.t);renderKeys();toast('キーフレームを追加！')};
+$('delKey').onclick=()=>{let l=current();if(!l)return;let i=l.keys.findIndex(k=>Math.abs(k.t-project.time)<.06);if(i>=0){l.keys.splice(i,1);renderKeys();toast('削除したよ')}else toast('この時間にキーがないよ')};
+$('prevKey').onclick=()=>{let l=current();if(l){let k=l.keys.filter(k=>k.t<project.time-.01).sort((a,b)=>b.t-a.t)[0];if(k)setTime(k.t)}};$('nextKey').onclick=()=>{let l=current();if(l){let k=l.keys.filter(k=>k.t>project.time+.01).sort((a,b)=>a.t-b.t)[0];if(k)setTime(k.t)}};
+$('addEffect').onclick=()=>{let l=current();if(!l)return toast('先にレイヤーを選択');snap();l.effects.push({name:$('effectSelect').value,amount: $('effectSelect').value==='Saturation'?150: $('effectSelect').value==='Hue Shift'?90:4});renderEffects();draw();toast('エフェクトを追加！')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['transform','effects','type','camera'].forEach(t=>$(t+'Panel').hidden=t!==b.dataset.tab)});
+const styles=[['NEON GLOW','#a66aff',true],['DARK CINEMA','#f3f0ff',false],['ULTRA BOLD','#ffffff',false],['CHROME 3D','#b8d9ff',true],['GLITCH CORE','#ff4c8b',true],['ANGELIC','#cceaff',true],['RED IMPACT','#ff2b42',false],['MINIMAL WHITE','#ffffff',false],['PURPLE DREAM','#c69aff',true],['MANGA IMPACT','#ffffff',false],['FUTURE TECH','#56eaff',true],['PHONK ATTACK','#ff5a30',true]];
+styles.forEach(([n,c,g])=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{let l=current();if(!l||l.type!=='text'){add('text');l=current()}l.text=$('textContent').value||'CRAZY MOTION';l.color=c;l.glow=g;renderAll();toast(n+' を適用！')};$('presets').append(b)});
+$('textContent').onchange=()=>{let l=current();if(l&&l.type==='text'){l.text=$('textContent').value;draw()}};
+$('camZoom').onchange=()=>{project.camera.zoom=+$('camZoom').value};$('camRot').onchange=()=>{project.camera.rot=+$('camRot').value};
+$('duplicate').onclick=()=>{let l=current();if(l){snap();let c={...l,id:crypto.randomUUID(),x:l.x+30,y:l.y+30,keys:l.keys.map(k=>({...k})),effects:l.effects.map(e=>({...e}))};project.layers.unshift(c);selected=c.id;renderAll()}};
+$('delete').onclick=()=>{let i=project.layers.findIndex(l=>l.id===selected);if(i>=0){snap();project.layers.splice(i,1);selected=null;renderAll()}};
+$('undo').onclick=()=>{if(history.length){future.push(JSON.stringify(project));project=JSON.parse(history.pop());renderAll()}};$('redo').onclick=()=>{if(future.length){history.push(JSON.stringify(project));project=JSON.parse(future.pop());renderAll()}};
+$('saveBtn').onclick=()=>{let data=JSON.stringify({...project,layers:project.layers.map(({imageObj,...l})=>l)},null,2);download(data,'crazy-motion-project.json','application/json');toast('プロジェクトJSONを保存！')};
+$('exportBtn').onclick=()=>{draw();let a=document.createElement('a');a.download='crazy-motion-preview.png';a.href=canvas.toDataURL('image/png');a.click();toast('プレビュー画像を保存！')};
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+canvas.addEventListener('pointerdown',e=>{let l=current();if(!l||l.type==='null')return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*canvas.width,y=(e.clientY-r.top)/r.height*canvas.height;drag={dx:x-l.x,dy:y-l.y};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;let l=current();if(!l)return;let r=canvas.getBoundingClientRect();l.x=(e.clientX-r.left)/r.width*canvas.width-drag.dx;l.y=(e.clientY-r.top)/r.height*canvas.height-drag.dy;sync();draw()});canvas.addEventListener('pointerup',()=>{if(drag)snap();drag=null});
+draw();
+})();
+</script>
+</body></html>
